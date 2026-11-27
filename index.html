@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PhoneLink">
+<title>PhoneLink</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#0e1013;color:#e8eaed;font-family:-apple-system,system-ui,sans-serif;overflow:hidden;touch-action:none}
+#app{position:fixed;display:flex;flex-direction:column;background:#0e1013}
+header{display:flex;gap:8px;align-items:center;padding:6px 0}
+.tab{flex:1;padding:9px;border-radius:12px;background:#1a1e24;border:0;color:#9aa0a6;font-size:14px;font-weight:600}
+.tab.on{background:#2f6bff;color:#fff}
+.tab.hap{flex:0 0 auto;padding:9px 12px}.tab.hap.on{background:#2a3039;color:#e8eaed}
+#st{font-size:12px;color:#f66}#st.ok{color:#4c8}
+main{flex:1;display:flex;min-height:0;padding:0 0 4px}
+.view{display:none;flex:1;gap:10px;min-width:0}.view.on{display:flex}
+#pad{flex:1;border-radius:18px;background:linear-gradient(160deg,#171b21,#1d222a);border:1px solid #2a3039;display:flex;align-items:center;justify-content:center;color:#3b4350;font-size:14px}
+#strip{width:70px;border-radius:18px;background:repeating-linear-gradient(#1a1e24 0 14px,#232932 14px 16px);border:1px solid #2a3039;display:flex;align-items:center;justify-content:center;color:#3b4350;font-size:11px;writing-mode:vertical-rl}
+.col{display:flex;flex-direction:column;gap:8px;width:92px}
+.btn{flex:1;border-radius:14px;background:#1f242c;border:1px solid #2a3039;color:#cfd3d8;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center}
+.btn.down{background:#2f6bff;color:#fff}
+#gas{background:#16352a;border-color:#245a45}#gas.down{background:#2ecc71;color:#06210f}
+#brk{background:#3a1b1b;border-color:#5f2b2b}#brk.down{background:#e5484d;color:#fff}
+#wheelbox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0}
+#wheel{width:min(44vh,200px);height:min(44vh,200px);border-radius:50%;border:14px solid #2a3039;position:relative}
+#wheel:after{content:"";position:absolute;left:50%;top:-14px;width:6px;height:14px;margin-left:-3px;background:#2f6bff}
+#bar{width:70%;height:8px;background:#1a1e24;border-radius:4px;position:relative}
+#fill{position:absolute;top:0;height:100%;background:#2f6bff;border-radius:4px}
+.row{display:flex;gap:8px;align-items:center;font-size:12px;color:#9aa0a6;flex-wrap:wrap;justify-content:center}
+.small{padding:8px 12px;border-radius:10px;background:#1f242c;border:1px solid #2a3039;color:#cfd3d8;font-size:13px}
+input[type=range]{width:100px}
+#screenview{flex-direction:column;gap:6px}
+#swrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;border-radius:12px;overflow:hidden}
+#scr{background:#000;display:block}
+#keys{display:flex;gap:6px;overflow-x:auto}
+#keys .small{padding:7px 11px;flex:0 0 auto}
+#kb{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0}
+#start{position:fixed;inset:0;background:#0e1013;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:99;text-align:center;padding:30px}
+#start button{padding:16px 34px;font-size:18px;border-radius:14px;border:0;background:#2f6bff;color:#fff;font-weight:700}
+</style></head><body>
+<div id="start"><h2 style="margin:0">PhoneLink</h2>
+<div style="color:#9aa0a6;font-size:14px">Tap start to allow motion sensors.<br>The UI is always landscape — no need to unlock rotation.</div>
+<button id="go">Start</button></div>
+<div id="app">
+<header>
+<button class="tab on" data-v="touch">Touchpad</button>
+<button class="tab" data-v="screenview">PC Screen</button>
+<button class="tab" data-v="wheel">Gyro Wheel</button>
+<button class="tab hap on" id="hapbtn">Haptics</button>
+<span id="st">offline</span></header>
+<main>
+<section class="view on" id="touch">
+<div id="pad">touchpad</div>
+<div id="strip">scroll</div>
+<div class="col"><div class="btn" id="bl">Left</div><div class="btn" id="br">Right</div></div>
+</section>
+
+<section class="view" id="screenview">
+<div id="swrap"><canvas id="scr" width="16" height="9"></canvas></div>
+<div id="keys">
+<button class="small" id="kbbtn">⌨ Keyboard</button>
+<button class="small" data-k="esc">Esc</button><button class="small" data-k="tab">Tab</button>
+<button class="small" data-k="alttab">Alt+Tab</button><button class="small" data-k="win">Win</button>
+<button class="small" data-k="back">⌫</button><button class="small" data-k="enter">Enter</button>
+<button class="small" data-k="left">←</button><button class="small" data-k="up">↑</button>
+<button class="small" data-k="down">↓</button><button class="small" data-k="right">→</button>
+</div>
+<input id="kb" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">
+</section>
+
+<section class="view" id="wheel">
+<div class="col"><div class="btn" id="brk">BRAKE</div><div class="btn" data-g="hand">Handbrake</div></div>
+<div id="wheelbox">
+<div id="wheel"></div>
+<div id="bar"><div id="fill"></div></div>
+<div class="row"><button class="small" id="cal">Calibrate</button><button class="small" id="inv">Invert</button>
+<span>Range</span><input type="range" id="rng" min="30" max="180" value="90"><span id="rv">90°</span></div>
+</div>
+<div class="col"><div class="btn" id="gas">GAS</div>
+<div class="btn" data-g="up">Shift +</div><div class="btn" data-g="down">Shift −</div><div class="btn" data-g="reset">Reset</div></div>
+</section>
+</main></div>
+<script>
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search),pin=q.get('pin')||'';
+let ws,ok=false,curView='touch';
+
+/* ---------- always-landscape layout ---------- */
+let rot=false;
+function layout(){
+  const a=$('app'),W=innerWidth,H=innerHeight;
+  if(H>W){ // portrait -> rotate whole UI 90deg
+    rot=true;
+    a.style.cssText=`left:${W}px;top:0;width:${H}px;height:${W}px;transform-origin:0 0;transform:rotate(90deg);padding:8px 34px 10px 34px`;
+  }else{
+    rot=false;
+    a.style.cssText=`left:0;top:0;width:${W}px;height:${H}px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))`;
+  }
+  fitCanvas();
+}
+addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,150));
+const P=t=>rot?{x:t.clientY,y:innerWidth-t.clientX}:{x:t.clientX,y:t.clientY}; // screen -> app coords
+function avg(ts){let x=0,y=0;for(const t of ts){const p=P(t);x+=p.x;y+=p.y}return{x:x/ts.length,y:y/ts.length}}
+
+/* ---------- connection ---------- */
+function conn(){
+  ws=new WebSocket(`wss://${location.host}/ws?pin=${pin}`);
+  ws.binaryType='blob';
+  ws.onopen=()=>{ok=true;$('st').textContent='●';$('st').className='ok';if(curView==='screenview')send({t:'screen',on:true})};
+  ws.onclose=()=>{ok=false;$('st').textContent='offline';$('st').className='';setTimeout(conn,1200)};
+  ws.onmessage=async e=>{
+    if(typeof e.data==='string'){const m=JSON.parse(e.data);if(m.t==='rumble')onRumble(m);return}
+    const bmp=await createImageBitmap(e.data);
+    if(scr.width!==bmp.width||scr.height!==bmp.height){scr.width=bmp.width;scr.height=bmp.height;fitCanvas()}
+    sctx.drawImage(bmp,0,0);bmp.close&&bmp.close();
+  };
+}
+const send=o=>{if(ok&&ws.readyState===1)ws.send(JSON.stringify(o))};
+
+/* ---------- haptics ---------- */
+// iOS Safari has no vibrate API; a <input switch> toggled from a tap triggers the Taptic Engine (iOS 17.4+).
+let hapOn=true,lastTick=0;
+const hl=document.createElement('label');
+hl.style.cssText='position:fixed;left:-200px;top:0;opacity:0;pointer-events:none';
+hl.innerHTML='<input type="checkbox" switch>';document.body.appendChild(hl);
+function tick(n=1){
+  if(!hapOn)return;const now=performance.now();if(now-lastTick<35)return;lastTick=now;
+  if(navigator.vibrate){navigator.vibrate(n>1?[14,40,14]:12);return}
+  hl.click();if(n>1)setTimeout(()=>hl.click(),55);
+}
+$('hapbtn').onclick=e=>{hapOn=!hapOn;e.target.classList.toggle('on',hapOn);tick()};
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab[data-v]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab[data-v]').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v));
+  curView=b.dataset.v;send({t:'screen',on:curView==='screenview'});
+  if(curView==='screenview')setTimeout(fitCanvas,30);tick();
+});
+
+/* ---------- touchpad ---------- */
+const SENS=1.8;
+let last=null,t0=0,moved=0,maxT=0;
+const pad=$('pad');
+const accel=(dx,dy)=>1+Math.min(Math.hypot(dx,dy)/25,1.2);
+pad.addEventListener('touchstart',e=>{e.preventDefault();
+  if(e.touches.length===1){t0=Date.now();moved=0;maxT=1}
+  maxT=Math.max(maxT,e.touches.length);last=avg(e.touches)},{passive:false});
+pad.addEventListener('touchmove',e=>{e.preventDefault();
+  const p=avg(e.touches),dx=p.x-last.x,dy=p.y-last.y;last=p;moved+=Math.abs(dx)+Math.abs(dy);
+  if(e.touches.length===1){const k=SENS*accel(dx,dy);send({t:'move',dx:dx*k,dy:dy*k})}
+  else send({t:'scroll',dy:dy*2})},{passive:false});
+pad.addEventListener('touchend',e=>{e.preventDefault();
+  if(e.touches.length===0&&moved<8&&Date.now()-t0<280){send({t:'click',b:maxT>=2?'r':'l'});tick()}
+  last=e.touches.length?avg(e.touches):null},{passive:false});
+
+let sy=null,sacc=0;
+$('strip').addEventListener('touchstart',e=>{e.preventDefault();sy=P(e.touches[0]).y},{passive:false});
+$('strip').addEventListener('touchmove',e=>{e.preventDefault();const y=P(e.touches[0]).y,d=y-sy;sy=y;send({t:'scroll',dy:d*2});
+  sacc+=Math.abs(d);if(sacc>18){sacc=0;tick()}},{passive:false}); // ratchet feel
+
+for(const [id,b] of [['bl','l'],['br','r']]){
+  const el=$(id);
+  el.addEventListener('touchstart',e=>{e.preventDefault();el.classList.add('down');send({t:'btn',b,d:true});tick()},{passive:false});
+  el.addEventListener('touchend',e=>{e.preventDefault();el.classList.remove('down');send({t:'btn',b,d:false})},{passive:false});
+}
+
+/* ---------- PC screen ---------- */
+const scr=$('scr'),sctx=scr.getContext('2d');
+function fitCanvas(){
+  const w=$('swrap');if(!w.clientWidth)return;
+  const r=Math.min(w.clientWidth/scr.width,w.clientHeight/scr.height);
+  scr.style.width=scr.width*r+'px';scr.style.height=scr.height*r+'px';
+}
+function norm(t){ // finger -> 0..1 position on the shown screen (app coords)
+  const p=P(t);
+  const x=p.x-scr.offsetLeft,y=p.y-scr.offsetTop; // both are relative to #app, so don't add the wrapper offset again
+  return{x:Math.max(0,Math.min(1,x/scr.offsetWidth)),y:Math.max(0,Math.min(1,y/scr.offsetHeight))};
+}
+let sStart=0,sMoved=0,sMax=0,drag=false,holdT=null,sLast=null,pend=null,raf=0;
+function absSend(t){pend=norm(t);if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(pend)send({t:'abs',x:pend.x,y:pend.y})})}
+scr.addEventListener('touchstart',e=>{e.preventDefault();
+  if(e.touches.length===1){sStart=Date.now();sMoved=0;sMax=1;drag=false;sLast=avg(e.touches);absSend(e.touches[0]);
+    clearTimeout(holdT);holdT=setTimeout(()=>{if(sMoved<10&&e.touches.length===1){drag=true;send({t:'btn',b:'l',d:true});tick(2)}},420)}
+  else{clearTimeout(holdT);sMax=Math.max(sMax,e.touches.length);sLast=avg(e.touches)}},{passive:false});
+scr.addEventListener('touchmove',e=>{e.preventDefault();
+  const p=avg(e.touches),dx=p.x-sLast.x,dy=p.y-sLast.y;sLast=p;sMoved+=Math.abs(dx)+Math.abs(dy);
+  if(sMoved>=10)clearTimeout(holdT);
+  if(e.touches.length===1)absSend(e.touches[0]);else send({t:'scroll',dy:dy*2})},{passive:false});
+scr.addEventListener('touchend',e=>{e.preventDefault();clearTimeout(holdT);
+  if(e.touches.length===0){
+    if(drag){send({t:'btn',b:'l',d:false});drag=false}
+    else if(sMoved<10&&Date.now()-sStart<300){send({t:'click',b:sMax>=2?'r':'l'});tick()}
+  }},{passive:false});
+
+// keyboard
+const kb=$('kb');
+$('kbbtn').onclick=()=>{kb.focus();tick()};
+kb.addEventListener('beforeinput',e=>{
+  e.preventDefault();
+  if(e.inputType==='insertText'&&e.data)send({t:'text',s:e.data});
+  else if(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph')send({t:'key',k:'enter'});
+  else if(e.inputType==='deleteContentBackward')send({t:'key',k:'back'});
+});
+document.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{send({t:'key',k:b.dataset.k});tick()}));
+
+/* ---------- gyro wheel ---------- */
+let gas=0,brk=0,off=0,sign=1,range=90,steer=0,raw=0,detent=0,atLock=false,rumble=0;
+function hold(el,fn){
+  el.addEventListener('touchstart',e=>{e.preventDefault();el.classList.add('down');fn(true);tick()},{passive:false});
+  const up=e=>{e.preventDefault();el.classList.remove('down');fn(false)};
+  el.addEventListener('touchend',up,{passive:false});el.addEventListener('touchcancel',up,{passive:false});
+}
+hold($('gas'),d=>gas=d?1:0);hold($('brk'),d=>brk=d?1:0);
+document.querySelectorAll('[data-g]').forEach(el=>hold(el,d=>send({t:'gbtn',n:el.dataset.g,d})));
+const wrap=a=>{while(a>180)a-=360;while(a<-180)a+=360;return a};
+$('cal').onclick=()=>{off=raw;tick(2)};
+$('inv').onclick=()=>{sign*=-1;tick()};
+$('rng').oninput=e=>{range=+e.target.value;$('rv').textContent=range+'°'};
+
+function onMotion(e){
+  const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;
+  raw=Math.atan2(g.x,g.y)*180/Math.PI; // phone rotation in its own screen plane, works in any landscape direction
+  const a=wrap(raw-off)*sign;
+  steer=Math.max(-1,Math.min(1,a/range));
+  $('wheel').style.transform=`rotate(${a}deg)`;
+  const f=$('fill');f.style.left=steer<0?(50+steer*50)+'%':'50%';f.style.width=Math.abs(steer)*50+'%';
+  if(curView==='wheel'){
+    const d=Math.round(steer*8);if(d!==detent){detent=d;tick()}               // detent ticks while turning
+    const lock=Math.abs(steer)>=1;if(lock&&!atLock)tick(2);atLock=lock;        // double tap at full lock
+  }
+}
+function onRumble(m){rumble=Math.max(m.l,m.s)}                                  // game rumble -> phone
+setInterval(()=>{if(rumble>0&&curView==='wheel')tick()},90);
+setInterval(()=>{if(curView==='wheel')send({t:'pad',s:steer,th:gas,br:brk})},16);
+
+$('hapbtn').addEventListener('touchstart',()=>{});
+$('go').onclick=async()=>{
+  try{if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission)await DeviceMotionEvent.requestPermission()}catch(_){}
+  addEventListener('devicemotion',onMotion);
+  $('start').remove();layout();conn();tick();
+};
+layout();
+</script></body></html>

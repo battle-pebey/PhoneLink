@@ -1,0 +1,6 @@
+aiohttp
+cryptography
+qrcode
+mss
+pillow
+vgamepad; sys_platform == "win32"
