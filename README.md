@@ -4,7 +4,6 @@ Phone = touchpad + scroll wheel + gyro steering wheel (virtual Xbox controller) 
 
 ## Run on PC
 1. `pip install -r requirements.txt` then `python server.py`
-   (or push this folder to GitHub: Actions builds `PhoneLink.exe` under Artifacts)
 2. Scan the QR / open the URL in iPhone Safari (same Wi-Fi). Accept the certificate warning
    (Show Details > visit this website). The PIN in the URL stops others on your network from connecting.
 3. Optional: Share > Add to Home Screen for a full-screen app icon.
