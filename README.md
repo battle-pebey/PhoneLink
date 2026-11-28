@@ -3,7 +3,7 @@
 Phone = touchpad + scroll wheel + gyro steering wheel (virtual Xbox controller) for BeamNG.drive.
 
 ## Run on PC
-1. Run the exe file in [releases]([url](https://github.com/battle-pebey/PhoneLink/releases/)).
+1. Run the exe file in releases.(https://github.com/battle-pebey/PhoneLink/releases/)
 2. Scan QR code with phone.
 3. Control your PC:)
 
